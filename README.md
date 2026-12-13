@@ -56,12 +56,13 @@ keyPassword=…
 
 ### Test files
 
-These scripts write synthetic documents that exercise the renderers. They contain no real data.
+The scripts in `tools/` write synthetic documents that exercise the renderers. They contain no real data.
 
 - `make_test_docx.py` writes a Word document.
 - `make_test_xlsx.py` writes a workbook.
 - `make_test_pptx.py` writes a slide deck.
 - `make_encrypted_pdf.py` writes a password-protected PDF.
+- `make_samples.py` writes one small PDF, Word, Excel and PowerPoint file.
 - `make_store_icon.py` draws the 512 px store icon.
 
 ## How it's built

@@ -1,7 +1,7 @@
 """Draws the Spry icon as a 512x512 PNG for the store listings (no image libraries needed).
 
 The shapes match app/src/main/res/drawable/ic_launcher_foreground.xml on its 108-unit canvas.
-Usage: python make_store_icon.py [out.png]
+Usage: python tools/make_store_icon.py [out.png]
 """
 import math
 import struct
