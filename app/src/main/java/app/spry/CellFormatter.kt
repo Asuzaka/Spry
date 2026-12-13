@@ -1,4 +1,4 @@
-package app.fastdoc.viewer
+package app.spry
 
 import java.math.BigDecimal
 import java.math.RoundingMode

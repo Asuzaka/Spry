@@ -1,4 +1,4 @@
-package app.fastdoc.viewer
+package app.spry
 
 import android.content.ContentResolver
 import android.graphics.Bitmap
@@ -472,7 +472,7 @@ class Engine(private val listener: Listener) {
     }
 
     private companion object {
-        const val TAG = "FastDocViewer"
+        const val TAG = "Spry"
         const val MAX_PAGE_PIXELS = 4_000_000f
     }
 }

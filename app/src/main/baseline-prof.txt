@@ -1,6 +1,6 @@
 # Startup profile: Google Play compiles these ahead of time at install.
 # The app's own code is small, so all of it is listed, plus the MuPDF Java binding.
-HSPLapp/fastdoc/viewer/**;->**(**)**
-Lapp/fastdoc/viewer/**;
+HSPLapp/spry/**;->**(**)**
+Lapp/spry/**;
 HSPLcom/artifex/mupdf/fitz/**;->**(**)**
 Lcom/artifex/mupdf/fitz/**;

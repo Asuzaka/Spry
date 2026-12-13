@@ -1,4 +1,4 @@
-package app.fastdoc.viewer
+package app.spry
 
 import android.util.Xml
 import org.xmlpull.v1.XmlPullParser

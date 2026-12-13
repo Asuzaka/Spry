@@ -1,4 +1,4 @@
-package app.fastdoc.viewer
+package app.spry
 
 import java.io.IOException
 import java.io.InputStream

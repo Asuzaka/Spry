@@ -1,4 +1,4 @@
-package app.fastdoc.viewer
+package app.spry
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -451,7 +451,7 @@ class ViewerActivity : Activity(), Engine.Listener, DocumentView.Listener, GridV
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     private companion object {
-        const val TAG = "FastDocViewer"
+        const val TAG = "Spry"
         const val BAR_DP = 48
         const val BAR_COLOR = 0xE6202124.toInt()
         const val BAR_SOLID = 0xFF202124.toInt()

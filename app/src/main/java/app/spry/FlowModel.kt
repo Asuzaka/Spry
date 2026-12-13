@@ -1,4 +1,4 @@
-package app.fastdoc.viewer
+package app.spry
 
 /*
  * A reflowable document (DOCX for now): a list of blocks laid out top to bottom at the screen's

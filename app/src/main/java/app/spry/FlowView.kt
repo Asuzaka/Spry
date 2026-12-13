@@ -1,4 +1,4 @@
-package app.fastdoc.viewer
+package app.spry
 
 import android.content.Context
 import android.graphics.Bitmap

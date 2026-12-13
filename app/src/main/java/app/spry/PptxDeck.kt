@@ -1,4 +1,4 @@
-package app.fastdoc.viewer
+package app.spry
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -1125,7 +1125,7 @@ class PptxDeck(private val zip: ZipReader) {
     }
 
     private companion object {
-        const val TAG = "FastDocViewer"
+        const val TAG = "Spry"
         /** EMUs per slide unit; a unit is a quarter point. */
         const val EMU = 3175f
         const val PT = 4f

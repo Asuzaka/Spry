@@ -1,4 +1,4 @@
-package app.fastdoc.viewer
+package app.spry
 
 /*
  * Spreadsheet model shared by the XLSX and CSV readers and the grid view.

@@ -18,5 +18,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FastDocViewer"
+rootProject.name = "Spry"
 include(":app")

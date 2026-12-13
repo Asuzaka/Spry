@@ -19,11 +19,11 @@ val keystoreFile = rootProject.file("keystore.properties")
 val keystore = Properties().apply { if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) } }
 
 android {
-    namespace = "app.fastdoc.viewer"
+    namespace = "app.spry"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.fastdoc.viewer"
+        applicationId = "app.spry"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

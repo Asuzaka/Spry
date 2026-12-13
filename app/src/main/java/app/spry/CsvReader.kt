@@ -1,4 +1,4 @@
-package app.fastdoc.viewer
+package app.spry
 
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel

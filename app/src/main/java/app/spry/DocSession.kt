@@ -1,4 +1,4 @@
-package app.fastdoc.viewer
+package app.spry
 
 import com.artifex.mupdf.fitz.DisplayList
 import com.artifex.mupdf.fitz.Document
