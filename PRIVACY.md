@@ -1,8 +1,8 @@
 # Privacy policy
 
-*Fast Doc Viewer. Last updated 13 December 2026.*
+*Spry. Last updated 13 December 2026.*
 
-Fast Doc Viewer does not collect, store, send or share any personal data.
+Spry does not collect, store, send or share any personal data.
 
 - **No internet access.** The app does not request the Internet permission, so Android does not
   let it connect to any network. It requests no other permissions either.

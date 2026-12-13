@@ -1,7 +1,7 @@
-# Fast Doc Viewer
+# Spry
 
 A free, open-source document viewer for Android that does one thing: when someone sends you a
-file, you tap it, pick **Fast Doc Viewer** in "Open with", and it's on screen at once.
+file, you tap it, pick **Spry** in "Open with", and it's on screen at once.
 
 - **Formats:** PDF, Word (`.docx`), Excel (`.xlsx`, `.csv`, `.tsv`), PowerPoint (`.pptx`), EPUB,
   and plain text.
@@ -85,6 +85,6 @@ internet.
 
 ## License
 
-Fast Doc Viewer is free software under the **GNU Affero General Public License v3.0 or later**.
+Spry is free software under the **GNU Affero General Public License v3.0 or later**.
 It uses MuPDF, © Artifex Software, Inc., which is licensed under the same AGPL. See
 [LICENSE](LICENSE).
