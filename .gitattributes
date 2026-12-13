@@ -1,0 +1,5 @@
+# Keep LF in the repository and working tree: gradlew and the scripts must run on Linux builders.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jar binary
