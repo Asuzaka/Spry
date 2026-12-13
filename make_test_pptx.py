@@ -137,7 +137,7 @@ layout = f'''{HDR}<p:sldLayout {NS} type="obj"><p:cSld name="Title and Content">
 # ---------------------------------------------------------------- slides
 
 s1 = slide(
-    sp("Title", 0, 0, 0, 0, geom="", ph='<p:ph type="ctrTitle"/>', text=para(run("Fast Doc Viewer"), 'algn="ctr"')) +
+    sp("Title", 0, 0, 0, 0, geom="", ph='<p:ph type="ctrTitle"/>', text=para(run("Spry"), 'algn="ctr"')) +
     sp("Subtitle", 120, 300, 720, 60, geom="", ph='<p:ph type="subTitle" idx="1"/>',
        text=para(run("Slide renderer test deck — Тест слайдов"), 'algn="ctr" marL="0" indent="0"'))
 )

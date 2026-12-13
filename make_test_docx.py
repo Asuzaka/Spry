@@ -46,7 +46,7 @@ def cell(content, tcpr=""):
 
 
 body = [
-    para(run("Fast Doc Viewer test document"), '<w:pStyle w:val="Title"/>'),
+    para(run("Spry test document"), '<w:pStyle w:val="Title"/>'),
     para(run("1. Headings and text"), '<w:pStyle w:val="Heading1"/>'),
     para(run("Normal text with ") + run("bold", "<w:b/>") + run(", ") + run("italic", "<w:i/>") + run(", ") +
          run("underline", '<w:u w:val="single"/>') + run(", ") + run("strike", "<w:strike/>") + run(", ") +
