@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Framework theme only: no AppCompat or Material library to load at startup. -->
+    <style name="Theme.Viewer" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/viewer_background</item>
+        <item name="android:statusBarColor">@color/viewer_background</item>
+        <item name="android:navigationBarColor">@color/viewer_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <color name="icon_background">#FF1A62C7</color>
+    <color name="viewer_background">#FF5F6368</color>
+</resources>

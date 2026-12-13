@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fast Doc Viewer</string>
+    <string name="how_to_use">Open a PDF, Word, Excel or PowerPoint file from any app and choose Fast Doc Viewer in the \"Open with\" list.</string>
+    <string name="error_title">Can\'t open this file</string>
+    <string name="error_legacy">Old .doc, .xls and .ppt files aren\'t supported yet. Save the file as .docx, .xlsx or .pptx and try again.</string>
+    <string name="error_no_access">The app that shared this file didn\'t allow access to it, or the file is gone. Try opening it again from that app.</string>
+    <string name="error_damaged">The file may be damaged, or it isn\'t a PDF, Word, Excel or PowerPoint document.</string>
+    <string name="password_title">This document is password protected</string>
+    <string name="password_wrong">Wrong password. Try again.</string>
+    <string name="open">Open</string>
+    <string name="page_total">/ %d</string>
+    <string name="loading">Loading…</string>
+    <string name="page_total_description">of %d</string>
+    <string name="a11y_page">Page %1$d of %2$d</string>
+    <string name="a11y_page_no_text">Page %1$d of %2$d, no text</string>
+    <string name="a11y_picture">Picture</string>
+    <string name="page_input_description">Page number. Type a page to jump to it.</string>
+</resources>

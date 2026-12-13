@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A page with a folded corner and a lightning bolt. 108 dp canvas; the art stays in the 66 dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M36,30 H61 L72,41 V78 H36 Z" />
+    <path android:fillColor="#FFB9D0F2" android:pathData="M61,30 V41 H72 Z" />
+    <path android:fillColor="#FF1A62C7" android:pathData="M58,44 L44.5,61 H53 L49.5,73 L64,55 H55.5 Z" />
+</vector>
