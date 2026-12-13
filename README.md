@@ -76,8 +76,6 @@ These scripts write synthetic documents that exercise the renderers. They contai
 - All rendering happens on a background thread. The screen only ever asks for what is visible,
   most urgent first.
 
-The `PHASE*.md` files record how each part was built and measured.
-
 ## Privacy
 
 See [PRIVACY.md](PRIVACY.md). In short: the app collects nothing and cannot connect to the

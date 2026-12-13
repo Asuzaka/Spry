@@ -9,3 +9,6 @@ samples/
 keystore.properties
 *.jks
 *.keystore
+
+# Local development notes
+notes/
