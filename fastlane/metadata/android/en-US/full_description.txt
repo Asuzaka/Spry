@@ -1,0 +1,25 @@
+Someone sends you a document. You tap it, choose Fast Doc Viewer, and it's on screen at once. That's all this app does, and it does it fast.
+
+<b>Opens</b>
+• PDF, including password-protected files
+• Word documents (.docx), reflowed to fit your screen like an e-book
+• Excel workbooks (.xlsx) and CSV files, as a real grid with sheets, number formats and frozen rows
+• PowerPoint presentations (.pptx), drawn slide by slide
+• EPUB books and plain text
+
+<b>Reads comfortably</b>
+• Continuous scrolling, pinch to zoom and double-tap to zoom, with sharp text when zoomed in
+• Tap the page number to jump to any page
+• Reopens every file where you left off
+• Follows your phone's dark mode
+• Works on tablets, foldables and in split screen
+• TalkBack can read the documents aloud
+
+<b>Trustworthy</b>
+• No internet permission: nothing you open can leave your phone
+• No permissions at all, no ads, no accounts, no tracking, no in-app purchases
+• Small, and open source under the GNU AGPL
+
+Fast Doc Viewer is a viewer only: it doesn't edit files or browse your storage. Open documents from your messenger, email or file manager with "Open with".
+
+Old .doc, .xls and .ppt files are not supported yet.

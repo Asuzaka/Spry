@@ -1,0 +1,1 @@
+First release: PDF, Word, Excel, CSV, PowerPoint, EPUB and text. Zoom, jump to page, dark mode, remembered positions and TalkBack support.
