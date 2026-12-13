@@ -1,1 +1,1 @@
-Fast Doc Viewer
+Spry: fast document viewer

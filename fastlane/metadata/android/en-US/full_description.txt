@@ -1,4 +1,4 @@
-Someone sends you a document. You tap it, choose Fast Doc Viewer, and it's on screen at once. That's all this app does, and it does it fast.
+Someone sends you a document. You tap it, choose Spry, and it's on screen at once. That's all this app does, and it does it fast.
 
 <b>Opens</b>
 • PDF, including password-protected files
@@ -20,6 +20,6 @@ Someone sends you a document. You tap it, choose Fast Doc Viewer, and it's on sc
 • No permissions at all, no ads, no accounts, no tracking, no in-app purchases
 • Small, and open source under the GNU AGPL
 
-Fast Doc Viewer is a viewer only: it doesn't edit files or browse your storage. Open documents from your messenger, email or file manager with "Open with".
+Spry is a viewer only: it doesn't edit files or browse your storage. Open documents from your messenger, email or file manager with "Open with".
 
 Old .doc, .xls and .ppt files are not supported yet.
