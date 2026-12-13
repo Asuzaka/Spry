@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Themed icon (Android 13+): the page with the bolt cut out. -->
+<!-- Themed icon (Android 13+): the same page and speed lines in one colour. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FF000000" android:fillType="evenOdd"
-        android:pathData="M36,30 H61 L72,41 V78 H36 Z M58,44 L44.5,61 H53 L49.5,73 L64,55 H55.5 Z" />
+    <path android:fillColor="#FF000000"
+        android:pathData="M54,34 H68 L76,42 V72 Q76,76 72,76 H54 Q50,76 50,72 V38 Q50,34 54,34 Z" />
+    <path android:strokeColor="#FF000000" android:strokeWidth="4.5" android:strokeLineCap="round"
+        android:pathData="M35,46 H44 M30,55 H44 M37,64 H44" />
 </vector>

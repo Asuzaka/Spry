@@ -1,28 +1,53 @@
-"""Draws the app icon as a 512x512 PNG for the store listings (no image libraries needed).
+"""Draws the Spry icon as a 512x512 PNG for the store listings (no image libraries needed).
 
-The shapes are the same as app/src/main/res/drawable/ic_launcher_foreground.xml on a 108-unit
-canvas. Usage: python make_store_icon.py [out.png]
+The shapes match app/src/main/res/drawable/ic_launcher_foreground.xml on its 108-unit canvas.
+Usage: python make_store_icon.py [out.png]
 """
+import math
 import struct
 import sys
 import zlib
 
 SIZE = 512
 SS = 4  # samples per pixel per axis
-ZOOM = 1.45
+# Stores show the icon as a full square, not inside a launcher mask: enlarge the art around
+# its visual centre.
+ZOOM = 1.4
+CX, CY = 53, 55
 
-BG = (0x1A, 0x62, 0xC7)
-SHAPES = [  # (colour, polygon in 108-unit icon space)
-    ((0xFF, 0xFF, 0xFF), [(36, 30), (61, 30), (72, 41), (72, 78), (36, 78)]),
-    ((0xB9, 0xD0, 0xF2), [(61, 30), (61, 41), (72, 41)]),
-    ((0x1A, 0x62, 0xC7), [(58, 44), (44.5, 61), (53, 61), (49.5, 73), (64, 55), (55.5, 55)]),
+BG = (0x43, 0x38, 0xCA)
+WHITE = (0xFF, 0xFF, 0xFF)
+FOLD = (0xA5, 0xB4, 0xFC)
+
+
+def arc(cx, cy, r, a0, a1, steps=12):
+    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / steps)),
+             cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / steps))) for i in range(steps + 1)]
+
+
+def page():
+    """Page outline with the top-right corner cut for the fold and 4-unit rounded corners."""
+    return ([(54, 34), (68, 34), (76, 42)] + arc(72, 72, 4, 0, 90) + arc(54, 72, 4, 90, 180)
+            + arc(54, 38, 4, 180, 270))
+
+
+def capsule(x0, x1, y, w=4.5):
+    r = w / 2
+    return arc(x1, y, r, -90, 90) + arc(x0, y, r, 90, 270)
+
+
+SHAPES = [  # (colour, opacity, polygon in 108-unit icon space)
+    (WHITE, 1.0, page()),
+    (FOLD, 1.0, [(68, 34), (68, 42), (76, 42)]),
+    (WHITE, 1.0, capsule(35, 44, 46)),
+    (WHITE, 0.75, capsule(30, 44, 55)),
+    (WHITE, 0.5, capsule(37, 44, 64)),
 ]
 
 
 def coverage(poly, scale):
     """Per-pixel coverage (0..SS*SS) of a polygon, by even-odd scanlines at SS x SS samples."""
-    # Stores show the icon as a full square, not inside a launcher mask: enlarge the art.
-    pts = [((54 + (x - 54) * ZOOM) * scale, (54 + (y - 54) * ZOOM) * scale) for x, y in poly]
+    pts = [((CX + (x - CX) * ZOOM) * scale, (CY + (y - CY) * ZOOM) * scale) for x, y in poly]
     cov = [bytearray(SIZE) for _ in range(SIZE)]
     n = len(pts)
     for sy in range(SIZE * SS):
@@ -48,14 +73,14 @@ def main():
     scale = SIZE / 108.0
     img = [[list(BG) for _ in range(SIZE)] for _ in range(SIZE)]
     full = SS * SS
-    for colour, poly in SHAPES:
+    for colour, opacity, poly in SHAPES:
         cov = coverage(poly, scale)
         for y in range(SIZE):
             row, crow = img[y], cov[y]
             for x in range(SIZE):
                 c = crow[x]
                 if c:
-                    a = c / full
+                    a = opacity * c / full
                     px = row[x]
                     for k in range(3):
                         px[k] = round(px[k] * (1 - a) + colour[k] * a)

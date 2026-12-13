@@ -7,6 +7,7 @@
         <item name="android:navigationBarColor">@color/viewer_background</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
-    <color name="icon_background">#FF1A62C7</color>
+    <!-- Spry indigo -->
+    <color name="icon_background">#FF4338CA</color>
     <color name="viewer_background">#FF5F6368</color>
 </resources>
