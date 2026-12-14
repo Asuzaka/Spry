@@ -3,7 +3,8 @@
     <string name="app_name" translatable="false">Spry</string>
     <string name="how_to_use">Open a PDF, Word, Excel or PowerPoint file from any app and choose Spry in the \"Open with\" list.</string>
     <string name="error_title">Can\'t open this file</string>
-    <string name="error_legacy">Old .doc, .xls and .ppt files aren\'t supported yet. Save the file as .docx, .xlsx or .pptx and try again.</string>
+    <string name="error_legacy">This file was made by a very old version of Office that Spry can\'t read. Save it in a newer format and try again.</string>
+    <string name="error_protected">This file is protected with a password. Spry can\'t open password-protected Office files yet.</string>
     <string name="error_no_access">The app that shared this file didn\'t allow access to it, or the file is gone. Try opening it again from that app.</string>
     <string name="error_damaged">The file may be damaged, or it isn\'t a PDF, Word, Excel or PowerPoint document.</string>
     <string name="password_title">This document is password protected</string>

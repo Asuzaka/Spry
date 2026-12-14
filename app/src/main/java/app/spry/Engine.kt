@@ -29,7 +29,7 @@ data class TileKey(val page: Int, val level: Int, val tx: Int, val ty: Int) {
 /** [pageWidthPx] sets the scale. A full-page job ignores x/y/w/h; a tile is clipped to the page. */
 class RenderJob(val key: TileKey, val pageWidthPx: Int, val x: Int, val y: Int, val w: Int, val h: Int, val full: Boolean)
 
-enum class OpenError { LEGACY_OFFICE, NO_ACCESS, DAMAGED }
+enum class OpenError { LEGACY_OFFICE, PROTECTED, NO_ACCESS, DAMAGED }
 
 /** A block of a page's text and where it is, in page points from the page's top left. */
 class PageText(val bounds: android.graphics.RectF, val text: String)
@@ -209,6 +209,7 @@ class Engine(private val listener: Listener, private val pictureLabel: String) {
             val reader: SheetSource? = when (src.kind) {
                 Kind.XLSX -> src.zip?.let { XlsxReader(it) }
                 Kind.CSV -> CsvReader(src.channel, src.name)
+                Kind.XLS -> src.cfb?.let { XlsReader(it) }
                 else -> null
             }
             if (src.kind == Kind.DOCX && src.zip != null) {
@@ -226,6 +227,7 @@ class Engine(private val listener: Listener, private val pictureLabel: String) {
                 openPaged(g, WordPages(blocks, { part, w -> decodeImage(zip, part, w) }, pictureLabel), src.fingerprint, t)
                 return
             }
+            if (src.kind == Kind.DOC || src.kind == Kind.PPT) throw UnsupportedFormatException("${src.kind}")
             if (src.kind == Kind.PPTX && src.zip != null) {
                 openPaged(g, PptxDeck(src.zip), src.fingerprint, t)
                 return
@@ -241,6 +243,9 @@ class Engine(private val listener: Listener, private val pictureLabel: String) {
             session = s
             if (s.doc.needsPassword()) post(g) { listener.onPasswordNeeded(g, false) }
             else finishOpen(g, s)
+        } catch (e: ProtectedFileException) {
+            Log.w(TAG, "protected office file")
+            post(g) { listener.onFailed(g, OpenError.PROTECTED) }
         } catch (e: UnsupportedFormatException) {
             Log.w(TAG, "unsupported: ${e.message}")
             post(g) { listener.onFailed(g, OpenError.LEGACY_OFFICE) }

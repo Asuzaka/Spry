@@ -15,7 +15,7 @@ import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.util.zip.CRC32
 
-enum class Kind { PDF, DOCX, XLSX, PPTX, EPUB, CSV, LEGACY_OFFICE, OTHER }
+enum class Kind { PDF, DOCX, XLSX, PPTX, EPUB, CSV, DOC, XLS, PPT, OTHER }
 
 class UnsupportedFormatException(message: String) : IOException(message)
 
@@ -35,6 +35,8 @@ class FileSource private constructor(
     val fingerprint: String,
     /** The zip directory, for Office Open XML and EPUB files. */
     val zip: ZipReader?,
+    /** The compound-file directory, for old .doc, .xls and .ppt files. */
+    val cfb: Cfb?,
 ) : Closeable {
 
     override fun close() {
@@ -74,9 +76,21 @@ class FileSource private constructor(
                 val ext = name?.substringAfterLast('.', "")?.lowercase()?.takeIf { it.isNotEmpty() }
 
                 var zip: ZipReader? = null
+                var cfb: Cfb? = null
                 val kind = when {
                     starts(0x25, 0x50, 0x44, 0x46) -> Kind.PDF // %PDF
-                    starts(0xD0, 0xCF, 0x11, 0xE0) -> Kind.LEGACY_OFFICE // OLE: .doc/.xls/.ppt
+                    starts(0xD0, 0xCF, 0x11, 0xE0) -> { // compound file: .doc/.xls/.ppt
+                        val c = Cfb(channel)
+                        cfb = c
+                        when {
+                            // A password-protected .docx/.xlsx/.pptx is wrapped in a compound file.
+                            c.has("EncryptionInfo") || c.has("EncryptedPackage") -> throw ProtectedFileException()
+                            c.has("Workbook") || c.has("Book") -> Kind.XLS
+                            c.has("WordDocument") -> Kind.DOC
+                            c.has("PowerPoint Document") -> Kind.PPT
+                            else -> throw UnsupportedFormatException("compound file")
+                        }
+                    }
                     starts(0x50, 0x4B, 0x03, 0x04) -> {
                         zip = runCatching { ZipReader(channel) }.getOrNull()
                         zipKind(zip)
@@ -84,7 +98,6 @@ class FileSource private constructor(
                     ext == "csv" || ext == "tsv" || type in CSV_TYPES -> Kind.CSV
                     else -> Kind.OTHER
                 }
-                if (kind == Kind.LEGACY_OFFICE) throw UnsupportedFormatException("legacy-office")
                 val magic = when (kind) {
                     Kind.PDF -> "application/pdf"
                     Kind.DOCX -> "docx"
@@ -93,7 +106,7 @@ class FileSource private constructor(
                     Kind.EPUB -> "epub"
                     else -> ext ?: type ?: "application/pdf"
                 }
-                return FileSource(channel, opened, access, name, kind, magic, fingerprint(channel), zip)
+                return FileSource(channel, opened, access, name, kind, magic, fingerprint(channel), zip, cfb)
             } catch (t: Throwable) {
                 opened.forEach { runCatching { it.close() } }
                 throw t

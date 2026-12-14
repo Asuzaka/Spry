@@ -161,6 +161,7 @@ class ViewerActivity : Activity(), Engine.Listener, DocumentView.Listener, GridV
         if (gen != this.gen) return
         val body = when (error) {
             OpenError.LEGACY_OFFICE -> R.string.error_legacy
+            OpenError.PROTECTED -> R.string.error_protected
             OpenError.NO_ACCESS -> R.string.error_no_access
             OpenError.DAMAGED -> R.string.error_damaged
         }
