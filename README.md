@@ -3,8 +3,8 @@
 A free, open-source document viewer for Android that does one thing: when someone sends you a
 file, you tap it, pick **Spry** in "Open with", and it's on screen at once.
 
-- **Formats:** PDF, Word (`.docx`), Excel (`.xlsx`, `.csv`, `.tsv`), PowerPoint (`.pptx`), EPUB,
-  and plain text.
+- **Formats:** PDF, Word (`.docx`, `.doc`), Excel (`.xlsx`, `.xls`, `.csv`, `.tsv`), PowerPoint
+  (`.pptx`, `.ppt`), EPUB, and plain text.
 - **No permissions at all.** It has no internet access, so nothing you open ever leaves the phone.
 - **Nothing else:** no ads, no accounts, no tracking, no in-app purchases.
 - **Viewer only:** no editing, file browsing or cloud.
@@ -24,16 +24,18 @@ file, you tap it, pick **Spry** in "Open with", and it's on screen at once.
     colours and borders, and sheet tabs. Tap a cell to see its full value.
   - PowerPoint slides are drawn natively: themes, layouts, shapes, gradients, pictures, tables,
     bullets and SmartArt.
+  - Old Office 97–2003 files (`.doc`, `.xls`, `.ppt`) open the same way as the new formats.
 - **Navigation**
   - Tap the page number in the top bar to jump to a page.
   - The app remembers the page and zoom for each file.
 - **Display:** follows the system dark mode; works in landscape and in split screen, on tablets
   and on foldables.
-- **Password-protected PDFs:** the app asks for the password.
+- **Password-protected PDFs:** the app asks for the password. Password-protected Office files get
+  a clear message.
 - **Screen readers:** TalkBack can read the text of PDF pages, Word paragraphs, slides and
   spreadsheet cells.
-- **Errors:** old `.doc`, `.xls` and `.ppt` files and damaged files get a clear message instead
-  of a crash.
+- **Errors:** damaged files, and Office files older than 97, get a clear message instead of a
+  crash.
 
 ## Building
 
