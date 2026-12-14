@@ -29,6 +29,21 @@ internal object FontNames {
     val SERIF = listOf("times", "cambria", "georgia", "garamond", "book antiqua", "palatino", "bookman",
         "century schoolbook", "century", "serif", "baskerville", "constantia", "minion", "pt astra", "liberation serif")
     val MONO = listOf("courier", "consolas", "mono", "lucida console", "menlo")
+
+    /** How wide a document's font is next to the Android face drawn in its place. */
+    fun widthFactor(name: String): Float {
+        val n = name.lowercase()
+        return when {
+            n.contains("calibri") -> 0.9f
+            n.contains("narrow") || n.contains("condensed") -> 1f
+            n.contains("times") || n.contains("liberation serif") -> 0.87f
+            n.contains("cambria") -> 0.93f
+            n.contains("garamond") || n.contains("book antiqua") || n.contains("palatino") -> 0.9f
+            n.contains("verdana") || n.contains("century gothic") || n.contains("montserrat") -> 1.08f
+            n.contains("segoe") || n.contains("open sans") -> 1.02f
+            else -> 1f
+        }
+    }
 }
 
 // ---------------------------------------------------------------- paints and fills

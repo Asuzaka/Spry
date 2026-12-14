@@ -662,7 +662,7 @@ class PptxDeck(private val zip: ZipReader) : PagedDoc {
             val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply {
                 textSize = size
                 typeface = face(baseRp)
-                textScaleX = widthFactor(fontName(baseRp))
+                textScaleX = FontNames.widthFactor(fontName(baseRp))
                 color = baseRp.color ?: black
             }
 
@@ -740,7 +740,7 @@ class PptxDeck(private val zip: ZipReader) : PagedDoc {
             if (baseline != 0f) size *= 0.67f
             val name = fontName(rp)
             val spacing = rp.spc?.let { it * PT / max(1f, size) } ?: 0f
-            sb.setSpan(RunSpan(size, face(rp), widthFactor(name), baseline, spacing), start, end, X)
+            sb.setSpan(RunSpan(size, face(rp), FontNames.widthFactor(name), baseline, spacing), start, end, X)
             sb.setSpan(ForegroundColorSpan(rp.color ?: black), start, end, X)
             if (rp.u == true) sb.setSpan(UnderlineSpan(), start, end, X)
             if (rp.strike == true) sb.setSpan(StrikethroughSpan(), start, end, X)
@@ -1026,20 +1026,6 @@ class PptxDeck(private val zip: ZipReader) : PagedDoc {
         return faces.getOrPut("$family/$style") { Typeface.create(family, style) }
     }
 
-    /** How wide the deck's font is next to the Android face drawn in its place. */
-    private fun widthFactor(name: String): Float {
-        val n = name.lowercase()
-        return when {
-            n.contains("calibri") -> 0.9f
-            n.contains("narrow") || n.contains("condensed") -> 1f
-            n.contains("times") || n.contains("liberation serif") -> 0.87f
-            n.contains("cambria") -> 0.93f
-            n.contains("garamond") || n.contains("book antiqua") || n.contains("palatino") -> 0.9f
-            n.contains("verdana") || n.contains("century gothic") || n.contains("montserrat") -> 1.08f
-            n.contains("segoe") || n.contains("open sans") -> 1.02f
-            else -> 1f
-        }
-    }
 
     private fun bulletChar(c: String?, font: String?): String {
         val ch = c?.firstOrNull() ?: return "•"
