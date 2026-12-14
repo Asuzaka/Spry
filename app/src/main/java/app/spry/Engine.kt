@@ -227,7 +227,15 @@ class Engine(private val listener: Listener, private val pictureLabel: String) {
                 openPaged(g, WordPages(blocks, { part, w -> decodeImage(zip, part, w) }, pictureLabel), src.fingerprint, t)
                 return
             }
-            if (src.kind == Kind.DOC || src.kind == Kind.PPT) throw UnsupportedFormatException("${src.kind}")
+            if (src.kind == Kind.DOC && src.cfb != null) {
+                val reader = DocReader(src.cfb)
+                val blocks = reader.read()
+                if (g != gen) return
+                Log.i(TAG, "doc: ${blocks.size} blocks parsed in ${SystemClock.uptimeMillis() - t} ms")
+                openPaged(g, WordPages(blocks, { part, w -> reader.decodeImage(part, w) }, pictureLabel), src.fingerprint, t)
+                return
+            }
+            if (src.kind == Kind.PPT) throw UnsupportedFormatException("ppt")
             if (src.kind == Kind.PPTX && src.zip != null) {
                 openPaged(g, PptxDeck(src.zip), src.fingerprint, t)
                 return
