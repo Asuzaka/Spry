@@ -56,6 +56,8 @@ class DocxReader(private val zip: ZipReader) {
         var pageBreakBefore: Boolean? = null; var contextual: Boolean? = null
         var markSize: Float? = null
         var sectionBreak = false
+        /** Page setup of the section this paragraph ends, if it ends one. */
+        var section: PageSetup? = null
 
         fun apply(o: PP?): PP {
             if (o == null) return this
@@ -474,14 +476,35 @@ class DocxReader(private val zip: ZipReader) {
                 "contextualSpacing" -> { pp.contextual = v == null || v.isTrue() || v == "on"; skip(p) }
                 "rPr" -> { pp.markSize = readRPr(p).size }
                 "sectPr" -> {
-                    var type = "nextPage"
-                    readUntil(p) { if (p.local == "type") type = p.attr("val") ?: type; skip(p) }
+                    val (setup, type) = readSection(p)
+                    pp.section = setup
                     pp.sectionBreak = type != "continuous"
                 }
                 else -> skip(p)
             }
         }
         return pp
+    }
+
+    /** A section's page size and margins (in layout units), and how it breaks from the next. */
+    private fun readSection(p: XmlPullParser): Pair<PageSetup, String> {
+        val d = PageSetup.A4
+        var w = d.width; var h = d.height
+        var top = d.top; var bottom = d.bottom; var left = d.left; var right = d.right
+        var type = "nextPage"
+        fun len(name: String) = p.attr(name)?.toFloatOrNull()?.let { it / 15f }
+        readUntil(p) {
+            when (p.local) {
+                "type" -> type = p.attr("val") ?: type
+                "pgSz" -> { len("w")?.let { w = it }; len("h")?.let { h = it } }
+                "pgMar" -> {
+                    len("top")?.let { top = kotlin.math.abs(it) }; len("bottom")?.let { bottom = kotlin.math.abs(it) }
+                    (len("left") ?: len("start"))?.let { left = it }; (len("right") ?: len("end"))?.let { right = it }
+                }
+            }
+            skip(p)
+        }
+        return PageSetup.of(w, h, top, bottom, left, right) to type
     }
 
     private fun borderLine(p: XmlPullParser): BorderLine? {
@@ -534,6 +557,7 @@ class DocxReader(private val zip: ZipReader) {
         when (p.local) {
             "p" -> parseParagraph(p, sink)
             "tbl" -> parseTable(p)?.let(sink)
+            "sectPr" -> sink(SectionEnd(readSection(p).first, false))
             "sdt", "sdtContent", "customXml", "ins", "moveTo", "AlternateContent", "Choice", "oMathPara" -> parseBlocks(p, sink)
             else -> skip(p)
         }
@@ -562,7 +586,7 @@ class DocxReader(private val zip: ZipReader) {
             if (numId != null && numId != 0) nextLabel(numId, ilvl)?.let { (l, lvl) -> label = l.ifEmpty { null }; lvlInd = lvl.ind }
             pp = PP().apply(docPP).apply(tablePP.lastOrNull()).apply(stylePp).apply(lvlInd).apply(direct)
             pp.styleId = styleId
-            direct?.let { pp.sectionBreak = it.sectionBreak }
+            direct?.let { pp.sectionBreak = it.sectionBreak; pp.section = it.section }
             baseRP = RP().apply(docRP).apply(styleRP(styleId))
             if (pp.pageBreakBefore == true) sink(PageBreak)
         }
@@ -664,7 +688,7 @@ class DocxReader(private val zip: ZipReader) {
         }
         st.emitPart(final = true)
         st.extras.forEach(sink)
-        if (st.pp.sectionBreak) sink(PageBreak)
+        st.pp.section?.let { sink(SectionEnd(it, st.pp.sectionBreak)) }
     }
 
     private fun parseRun(p: XmlPullParser, st: ParaState) {

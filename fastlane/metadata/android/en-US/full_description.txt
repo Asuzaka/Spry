@@ -2,7 +2,7 @@ Someone sends you a document. You tap it, choose Spry, and it's on screen at onc
 
 <b>Opens</b>
 • PDF, including password-protected files
-• Word documents (.docx), reflowed to fit your screen like an e-book
+• Word documents (.docx), laid out on real A4 pages as Word prints them
 • Excel workbooks (.xlsx) and CSV files, as a real grid with sheets, number formats and frozen rows
 • PowerPoint presentations (.pptx), drawn slide by slide
 • EPUB books and plain text

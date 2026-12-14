@@ -44,7 +44,7 @@ class DocInfo(val pageCount: Int, val sizes: FloatArray, val fingerprint: String
  * Rendering is pull-based: the view hands over its whole wish list, most urgent first, each time
  * it changes, and the worker always takes the next item from the newest list.
  */
-class Engine(private val listener: Listener) {
+class Engine(private val listener: Listener, private val pictureLabel: String) {
 
     interface Listener {
         fun onOpened(gen: Int, info: DocInfo)
@@ -56,25 +56,18 @@ class Engine(private val listener: Listener) {
         /** A spreadsheet (XLSX or CSV) opened; its sheets are then streamed with [loadSheet]. */
         fun onSheetsOpened(gen: Int, workbook: Workbook, fingerprint: String)
         fun onSheetChunk(gen: Int, request: Int, chunk: SheetChunk)
-        /** A reflowable document (DOCX) opened; its blocks follow through [onFlowChunk]. */
-        fun onFlowOpened(gen: Int, fingerprint: String)
-        fun onFlowChunk(gen: Int, chunk: FlowChunk)
-        fun onImage(gen: Int, part: String, width: Int, bitmap: Bitmap?)
         fun onPageText(gen: Int, page: Int, text: List<PageText>) {}
     }
 
     private val main = Handler(Looper.getMainLooper())
     // Work queued after shutdown (the activity was destroyed mid-render) is dropped, not thrown.
     private val executor = singleThread("mupdf", Thread.MAX_PRIORITY)
-    /** Pictures decode here so they don't wait for a long document to finish parsing. */
-    private val imageExecutor = singleThread("images", Thread.NORM_PRIORITY)
 
     private fun singleThread(name: String, priority: Int) = java.util.concurrent.ThreadPoolExecutor(
         1, 1, 0L, java.util.concurrent.TimeUnit.MILLISECONDS, java.util.concurrent.LinkedBlockingQueue(),
         { r -> Thread(r, name).apply { this.priority = priority } },
         java.util.concurrent.ThreadPoolExecutor.DiscardPolicy(),
     )
-    @Volatile private var imageZip: ZipReader? = null
 
     /** Changed on the main thread, read by the worker. */
     @Volatile private var gen = 0
@@ -86,7 +79,7 @@ class Engine(private val listener: Listener) {
     private var source: FileSource? = null
     private var session: DocSession? = null
     private var sheets: SheetSource? = null
-    private var deck: PptxDeck? = null
+    private var paged: PagedDoc? = null
     private var sizes = FloatArray(0)
     private var measured = BooleanArray(0)
     private var nextToMeasure = 0
@@ -143,16 +136,6 @@ class Engine(private val listener: Listener) {
         return req
     }
 
-    /** Decodes a picture from the open document, at most about [width] pixels wide. */
-    fun loadImage(g: Int, part: String, width: Int) {
-        imageExecutor.execute {
-            val zip = imageZip
-            if (g != gen || zip == null) return@execute
-            val bmp = try { decodeImage(zip, part, width) } catch (e: Throwable) { Log.w(TAG, "image $part", e); null }
-            post(g) { listener.onImage(g, part, width, bmp) }
-        }
-    }
-
     private fun decodeImage(zip: ZipReader, part: String, width: Int): Bitmap? {
         val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
         // Measuring only: decodeStream returns null here by design and fills in [bounds].
@@ -175,8 +158,9 @@ class Engine(private val listener: Listener) {
     }
 
     private fun pageText(page: Int): List<PageText> {
-        deck?.let { d ->
-            return d.text(page).map { (r, t) -> PageText(android.graphics.RectF(r.left / 4f, r.top / 4f, r.right / 4f, r.bottom / 4f), t) }
+        paged?.let { d ->
+            val k = d.pointsPerUnit
+            return d.text(page).map { (r, t) -> PageText(android.graphics.RectF(r.left * k, r.top * k, r.right * k, r.bottom * k), t) }
         }
         val s = session ?: return emptyList()
         val (list, b) = entry(s, page)
@@ -210,7 +194,6 @@ class Engine(private val listener: Listener) {
     fun shutdown() {
         close()
         executor.shutdown()
-        imageExecutor.shutdown()
     }
 
     // ---------------- worker thread ----------------
@@ -229,33 +212,22 @@ class Engine(private val listener: Listener) {
                 else -> null
             }
             if (src.kind == Kind.DOCX && src.zip != null) {
-                imageZip = src.zip
-                post(g) { listener.onFlowOpened(g, src.fingerprint) }
-                var first = true
+                val zip = src.zip
+                val blocks = ArrayList<Block>()
                 try {
-                    DocxReader(src.zip).read { chunk ->
-                        if (g != gen) return@read false
-                        if (first) { first = false; Log.i(TAG, "docx first chunk in ${SystemClock.uptimeMillis() - t} ms") }
-                        post(g) { listener.onFlowChunk(g, chunk) }
-                        true
-                    }
+                    DocxReader(zip).read { chunk -> blocks += chunk.blocks; g == gen }
                 } catch (e: Throwable) {
-                    if (first) throw e
                     // Keep what was read rather than replacing it with an error.
+                    if (blocks.isEmpty()) throw e
                     Log.w(TAG, "docx failed part-way", e)
-                    post(g) { listener.onFlowChunk(g, FlowChunk(emptyList(), true)) }
                 }
-                Log.i(TAG, "docx parsed in ${SystemClock.uptimeMillis() - t} ms")
+                if (g != gen) return
+                Log.i(TAG, "docx: ${blocks.size} blocks parsed in ${SystemClock.uptimeMillis() - t} ms")
+                openPaged(g, WordPages(blocks, { part, w -> decodeImage(zip, part, w) }, pictureLabel), src.fingerprint, t)
                 return
             }
             if (src.kind == Kind.PPTX && src.zip != null) {
-                val d = PptxDeck(src.zip)
-                if (d.count == 0) throw IllegalStateException("No slides")
-                deck = d
-                val pts = floatArrayOf(d.width / 4f, d.height / 4f)
-                val info = DocInfo(d.count, FloatArray(d.count * 2) { pts[it % 2] }, src.fingerprint)
-                Log.i(TAG, "pptx: ${d.count} slides in ${SystemClock.uptimeMillis() - t} ms")
-                post(g) { listener.onOpened(g, info) }
+                openPaged(g, PptxDeck(src.zip), src.fingerprint, t)
                 return
             }
             if (reader != null) {
@@ -282,6 +254,15 @@ class Engine(private val listener: Listener) {
             Log.w(TAG, "open failed", e)
             post(g) { listener.onFailed(g, OpenError.DAMAGED) }
         }
+    }
+
+    private fun openPaged(g: Int, d: PagedDoc, fingerprint: String, t: Long) {
+        if (d.count == 0) throw IllegalStateException("No pages")
+        paged = d
+        val k = d.pointsPerUnit
+        val sizes = FloatArray(d.count * 2) { if (it % 2 == 0) d.pageWidth(it / 2) * k else d.pageHeight(it / 2) * k }
+        Log.i(TAG, "${d.javaClass.simpleName}: ${d.count} pages in ${SystemClock.uptimeMillis() - t} ms")
+        post(g) { listener.onOpened(g, DocInfo(d.count, sizes, fingerprint)) }
     }
 
     private fun finishOpen(g: Int, s: DocSession) {
@@ -384,7 +365,7 @@ class Engine(private val listener: Listener) {
     }
 
     private fun render(job: RenderJob): Bitmap? {
-        deck?.let { return renderSlide(it, job) }
+        paged?.let { return renderPaged(it, job) }
         val s = session ?: return null
         val (list, b) = entry(s, job.key.page)
         val pw = b.x1 - b.x0
@@ -413,11 +394,11 @@ class Engine(private val listener: Listener) {
         return bitmap
     }
 
-    /** Same sizing rules as [render], drawn by the slide renderer instead of MuPDF. */
-    private fun renderSlide(d: PptxDeck, job: RenderJob): Bitmap? {
-        val pw = d.width
-        val ph = d.height
+    /** Same sizing rules as [render], drawn by the app's own renderer instead of MuPDF. */
+    private fun renderPaged(d: PagedDoc, job: RenderJob): Bitmap? {
         if (job.pageWidthPx <= 0 || job.key.page !in 0 until d.count) return null
+        val pw = d.pageWidth(job.key.page)
+        val ph = d.pageHeight(job.key.page)
         var scale = job.pageWidthPx / pw
         if (job.full && pw * ph * scale * scale > MAX_PAGE_PIXELS) scale = kotlin.math.sqrt(MAX_PAGE_PIXELS / (pw * ph))
         val pageH = ceil(ph * scale).toInt()
@@ -461,8 +442,7 @@ class Engine(private val listener: Listener) {
         session?.close()
         session = null
         sheets = null
-        deck = null
-        imageZip = null
+        paged = null
         source?.close()
         source = null
     }

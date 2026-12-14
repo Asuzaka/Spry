@@ -32,7 +32,7 @@ import android.widget.TextView
  * [DocumentView] under a thin bar with a page box, or as a spreadsheet in a [GridView] with sheet
  * tabs, and remembers where the reader stopped.
  */
-class ViewerActivity : Activity(), Engine.Listener, DocumentView.Listener, GridView.Listener, FlowView.Listener {
+class ViewerActivity : Activity(), Engine.Listener, DocumentView.Listener, GridView.Listener {
 
     private lateinit var docView: DocumentView
     private lateinit var bar: LinearLayout
@@ -52,11 +52,8 @@ class ViewerActivity : Activity(), Engine.Listener, DocumentView.Listener, GridV
     private var sheetLoading = false
     private var cellShown = false
 
-    private lateinit var flowPane: FrameLayout
-    private lateinit var flowView: FlowView
-    private var isFlow = false
 
-    private val engine = Engine(this)
+    private val engine by lazy { Engine(this, getString(R.string.a11y_picture)) }
     private lateinit var positions: PositionStore
 
     private var gen = 0
@@ -100,9 +97,6 @@ class ViewerActivity : Activity(), Engine.Listener, DocumentView.Listener, GridV
     private fun handle(intent: Intent) {
         docView.clear()
         gridView.clear()
-        flowView.clear()
-        flowPane.visibility = View.GONE
-        isFlow = false
         workbook = null
         fingerprint = null
         pageCount = 0
@@ -122,7 +116,6 @@ class ViewerActivity : Activity(), Engine.Listener, DocumentView.Listener, GridV
     private fun savePosition() {
         val fp = fingerprint ?: return
         val a = when {
-            isFlow -> flowView.anchor()
             workbook != null -> gridView.anchor()
             else -> docView.anchor()
         }
@@ -203,37 +196,8 @@ class ViewerActivity : Activity(), Engine.Listener, DocumentView.Listener, GridV
         }
     }
 
-    override fun onFlowOpened(gen: Int, fingerprint: String) {
-        if (gen != this.gen) return
-        this.fingerprint = fingerprint
-        isFlow = true
-        docView.visibility = View.GONE
-        flowPane.visibility = View.VISIBLE
-        flowView.begin(positions.get(fingerprint))
-    }
-
-    override fun onFlowChunk(gen: Int, chunk: FlowChunk) {
-        if (gen == this.gen) flowView.addChunk(chunk)
-    }
-
     override fun onPageText(gen: Int, page: Int, text: List<PageText>) {
         if (gen == this.gen) docView.onPageText(page, text)
-    }
-
-    override fun onImage(gen: Int, part: String, width: Int, bitmap: Bitmap?) {
-        if (gen == this.gen) flowView.onImage(part, width, bitmap)
-    }
-
-    // ---------------- FlowView.Listener ----------------
-
-    override fun onFlowDrawn() {
-        val now = SystemClock.uptimeMillis()
-        Log.i(TAG, "FIRST_TEXT_DRAWN since process start=${now - Process.getStartUptimeMillis()} ms, since onCreate/onNewIntent=${now - startedAt} ms")
-        reportFullyDrawn()
-    }
-
-    override fun onImageNeeded(part: String, maxWidth: Int) {
-        engine.loadImage(gen, part, maxWidth)
     }
 
     // ---------------- sheets ----------------
@@ -415,15 +379,7 @@ class ViewerActivity : Activity(), Engine.Listener, DocumentView.Listener, GridV
             addView(tabScroller, LinearLayout.LayoutParams(match, dp(TAB_DP)))
         }
 
-        flowView = FlowView(this).apply { listener = this@ViewerActivity }
-        flowPane = FrameLayout(this).apply {
-            setBackgroundColor(BAR_SOLID)
-            visibility = View.GONE
-            addView(flowView, FrameLayout.LayoutParams(match, match))
-        }
-
         root.addView(docView, FrameLayout.LayoutParams(match, match))
-        root.addView(flowPane, FrameLayout.LayoutParams(match, match))
         root.addView(sheetPane, FrameLayout.LayoutParams(match, match))
         root.addView(messageBox, FrameLayout.LayoutParams(match, match))
         root.addView(bar, FrameLayout.LayoutParams(match, wrap, Gravity.TOP))
@@ -440,7 +396,6 @@ class ViewerActivity : Activity(), Engine.Listener, DocumentView.Listener, GridV
             }
             bar.setPadding(0, top, 0, 0)
             sheetPane.setPadding(0, top, 0, bottom)
-            flowPane.setPadding(0, top, 0, bottom)
             docView.setMargins((top + dp(BAR_DP + 8)).toFloat(), (bottom + dp(8)).toFloat())
             insets
         }

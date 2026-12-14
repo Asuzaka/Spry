@@ -30,13 +30,16 @@ import kotlin.math.sqrt
  * (shapes resolved through layout, master and theme; text laid out) into a list of [Item]s in
  * slide units of 1/4 point, then drawn at any scale. All calls must come from one thread.
  */
-class PptxDeck(private val zip: ZipReader) {
+class PptxDeck(private val zip: ZipReader) : PagedDoc {
 
     val slideParts: List<String>
     /** Slide size in units (4 per point). */
     val width: Float
     val height: Float
-    val count get() = slideParts.size
+    override val count get() = slideParts.size
+    override val pointsPerUnit = 1f / 4f
+    override fun pageWidth(index: Int) = width
+    override fun pageHeight(index: Int) = height
 
     private val presentationPart: String
     private val defaultTextStyle: XNode?
@@ -66,12 +69,11 @@ class PptxDeck(private val zip: ZipReader) {
         slideParts = list
     }
 
-    /** Draws slide [index] with its top-left at the canvas origin, [scale] pixels per unit. */
     /** The slide's text boxes in reading order, with their boxes in slide units. */
-    fun text(index: Int): List<Pair<RectF, String>> =
+    override fun text(index: Int): List<Pair<RectF, String>> =
         prepare(index).mapNotNull { (it as? TextItem)?.spoken() }
 
-    fun draw(c: Canvas, index: Int, scale: Float) {
+    override fun draw(c: Canvas, index: Int, scale: Float) {
         val items = prepared.get(index) ?: prepare(index).also { prepared.put(index, it) }
         res.scale = scale
         c.save()

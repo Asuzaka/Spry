@@ -15,10 +15,11 @@ file, you tap it, pick **Spry** in "Open with", and it's on screen at once.
   - First page on screen in about 0.3 s after the tap (release build, emulator).
   - Files sent with the wrong type, as messengers often do, are recognised from their contents.
 - **Reading**
-  - PDF, EPUB and PowerPoint pages scroll in one continuous column, with pinch and double-tap
-    zoom. Zoomed-in pages are redrawn sharp in tiles.
-  - Word documents reflow to the screen width like an e-book, keeping fonts, colours, lists,
-    tables and pictures. On tablets the text stays in a readable column.
+  - PDF, EPUB, Word and PowerPoint pages scroll in one continuous column, with pinch and
+    double-tap zoom. Zoomed-in pages are redrawn sharp in tiles.
+  - Word documents are laid out on real pages, as Word prints them: the document's own page size
+    and margins (A4 when it has none), with fonts, colours, lists, tables and pictures. Zooming
+    scales the page; the text is never re-wrapped to the screen.
   - Excel sheets show as a real grid: number and date formats, merged cells, frozen panes,
     colours and borders, and sheet tabs. Tap a cell to see its full value.
   - PowerPoint slides are drawn natively: themes, layouts, shapes, gradients, pictures, tables,

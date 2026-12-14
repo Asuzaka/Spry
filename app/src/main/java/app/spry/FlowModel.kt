@@ -1,8 +1,8 @@
 package app.spry
 
 /*
- * A reflowable document (DOCX for now): a list of blocks laid out top to bottom at the screen's
- * width. Lengths are in dp at 100% zoom (Word twips / 15); font sizes are in points.
+ * A word-processing document as a list of blocks, laid out onto fixed pages by [WordPages].
+ * Lengths are in layout units of 1/96 inch (Word twips / 15); font sizes are in points.
  */
 
 sealed class Block
@@ -39,8 +39,29 @@ class Para(
 
 class ImageBlock(val part: String, val widthDp: Float, val heightDp: Float, val align: Int) : Block()
 
-/** A page or section break: drawn as a gap between "pages". */
+/** A hard page break. */
 object PageBreak : Block()
+
+/** Page size and margins, in layout units. */
+class PageSetup private constructor(
+    val width: Float, val height: Float, val top: Float, val bottom: Float, val left: Float, val right: Float,
+) {
+    companion object {
+        /** A4 with Word's default 2.54 cm margins. */
+        val A4 = PageSetup(11906f / 15f, 16838f / 15f, 96f, 96f, 96f, 96f)
+
+        /** A sane setup from a file's values: odd sizes fall back to A4, margins leave room for text. */
+        fun of(w: Float, h: Float, top: Float, bottom: Float, left: Float, right: Float): PageSetup {
+            if (w !in 96f..4000f || h !in 96f..6000f) return A4
+            val l = left.coerceIn(0f, w * 0.4f); val r = right.coerceIn(0f, w * 0.4f)
+            val t = top.coerceIn(0f, h * 0.4f); val b = bottom.coerceIn(0f, h * 0.4f)
+            return PageSetup(w, h, t, b, l, r)
+        }
+    }
+}
+
+/** The end of a section: the blocks before it (back to the previous one) use [page]. */
+class SectionEnd(val page: PageSetup, val newPage: Boolean) : Block()
 
 class TableBorders(
     val top: BorderLine?, val left: BorderLine?, val bottom: BorderLine?, val right: BorderLine?,
