@@ -235,7 +235,10 @@ class Engine(private val listener: Listener, private val pictureLabel: String) {
                 openPaged(g, WordPages(blocks, { part, w -> reader.decodeImage(part, w) }, pictureLabel), src.fingerprint, t)
                 return
             }
-            if (src.kind == Kind.PPT) throw UnsupportedFormatException("ppt")
+            if (src.kind == Kind.PPT && src.cfb != null) {
+                openPaged(g, PptDeck(src.cfb), src.fingerprint, t)
+                return
+            }
             if (src.kind == Kind.PPTX && src.zip != null) {
                 openPaged(g, PptxDeck(src.zip), src.fingerprint, t)
                 return
