@@ -1,0 +1,1 @@
+Opens old Office files: .doc, .xls and .ppt. Word documents now keep their real pages (A4 by default): zoom scales the page instead of re-wrapping the text.
